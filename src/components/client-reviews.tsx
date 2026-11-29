@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { Star } from "lucide-react";
+import { Quote, Star } from "lucide-react";
 import { useLocale } from "@/components/locale-provider";
 import type { Review } from "@/lib/review-types";
 
@@ -16,7 +16,7 @@ function Stars({ value, label }: { value: number; label: string }) {
 }
 
 export function ClientReviews() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [reviews, setReviews] = useState<Review[]>([]);
   const [status, setStatus] = useState<"idle" | "ok" | "error">("idle");
   const [pending, setPending] = useState(false);
@@ -142,11 +142,29 @@ export function ClientReviews() {
           ) : (
             <ul className="max-h-[40rem] columns-1 gap-4 overflow-y-auto pr-1 sm:columns-2">
               {reviews.map((review) => (
-                <li key={review.id} className="mb-4 break-inside-avoid rounded-[24px] bg-card p-6">
-                  {review.rating ? <Stars value={review.rating} label={`${review.rating} ${t.reviewStars}`} /> : null}
-                  <blockquote className="mt-2 text-lg leading-snug text-ink">{review.comment}</blockquote>
-                  <p className="mt-4 text-sm font-semibold text-ink">{review.name}</p>
-                  <p className="text-sm text-muted">{review.project}</p>
+                <li
+                  key={review.id}
+                  className="mb-4 break-inside-avoid rounded-[24px] bg-card p-6 shadow-[0_18px_36px_-26px_rgb(18_22_58/0.45)] ring-1 ring-rule transition-transform duration-200 hover:-translate-y-0.5"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    {review.rating ? <Stars value={review.rating} label={`${review.rating} ${t.reviewStars}`} /> : <span />}
+                    <Quote aria-hidden className="size-6 shrink-0 fill-current text-accent/25" />
+                  </div>
+                  <blockquote className="mt-3 text-base leading-7 text-ink">{review.comment}</blockquote>
+                  <div className="mt-5 flex items-center gap-3 border-t border-rule pt-4">
+                    <span
+                      aria-hidden
+                      className="grid size-10 shrink-0 place-items-center rounded-full bg-accent/15 text-base font-bold uppercase text-accent-deep"
+                    >
+                      {review.name.trim().charAt(0)}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-ink">{review.name}</p>
+                      <p className="truncate text-sm text-muted">
+                        {review.project} · {new Date(review.createdAt).toLocaleDateString(locale === "fr" ? "fr-FR" : "en-GB", { month: "short", year: "numeric" })}
+                      </p>
+                    </div>
+                  </div>
                 </li>
               ))}
             </ul>

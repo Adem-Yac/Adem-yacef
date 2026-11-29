@@ -24,20 +24,25 @@ export function Contact() {
     const message = String(data.get("message") ?? "").trim();
 
     try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          email,
-          projectType,
-          message,
-          fax_number: data.get("fax_number"),
-        }),
-      });
-      if (!res.ok) throw new Error("fail");
-      const result = (await res.json()) as { ok?: boolean; mailed?: boolean };
-      if (!result.mailed) throw new Error("not mailed");
+      // Honeypot: bots fill the hidden field, so pretend success without sending.
+      if (!String(data.get("fax_number") ?? "")) {
+        // FormSubmit rejects server-side calls, so the mail is sent from the visitor's browser.
+        const res = await fetch(`https://formsubmit.co/ajax/${social.emails[0]}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            name,
+            email,
+            projectType,
+            message,
+            _replyto: email,
+            _subject: `Portfolio — ${name}`,
+            _template: "box",
+          }),
+        });
+        const result = (await res.json()) as { success?: string | boolean };
+        if (!res.ok || String(result.success) !== "true") throw new Error("not mailed");
+      }
       setStatus("ok");
       form.reset();
     } catch {
