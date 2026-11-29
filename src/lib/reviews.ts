@@ -14,7 +14,7 @@ function clean(value: string, max: number) {
 }
 
 export function parseReviewInput(body: unknown):
-  | { ok: true; name: string; project: string; comment: string }
+  | { ok: true; name: string; project: string; comment: string; rating: number }
   | { ok: false; error: string } {
   if (!body || typeof body !== "object") return { ok: false, error: "body" };
   const payload = body as Record<string, unknown>;
@@ -27,7 +27,9 @@ export function parseReviewInput(body: unknown):
   if (name.length < 2) return { ok: false, error: "name" };
   if (project.length < 2) return { ok: false, error: "project" };
   if (comment.length < 8) return { ok: false, error: "comment" };
-  return { ok: true, name, project, comment };
+  const rating = Number(payload.rating);
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) return { ok: false, error: "rating" };
+  return { ok: true, name, project, comment, rating };
 }
 
 async function load(): Promise<Review[]> {
@@ -48,7 +50,8 @@ async function load(): Promise<Review[]> {
         typeof row.name === "string" &&
         typeof row.project === "string" &&
         typeof row.comment === "string" &&
-        typeof row.createdAt === "string"
+        typeof row.createdAt === "string" &&
+        (row.rating === undefined || (typeof row.rating === "number" && row.rating >= 1 && row.rating <= 5))
       );
     });
     return cache;
@@ -73,7 +76,7 @@ export async function listReviews(): Promise<Review[]> {
   return [...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-export async function addReview(input: { name: string; project: string; comment: string }): Promise<Review | "full"> {
+export async function addReview(input: { name: string; project: string; comment: string; rating: number }): Promise<Review | "full"> {
   const list = await load();
   if (list.length >= MAX_REVIEWS) return "full";
   const review: Review = {
@@ -81,6 +84,7 @@ export async function addReview(input: { name: string; project: string; comment:
     name: input.name,
     project: input.project,
     comment: input.comment,
+    rating: input.rating,
     createdAt: new Date().toISOString(),
   };
   await persist([review, ...list]);

@@ -22,7 +22,6 @@ export function Contact() {
     const email = String(data.get("email") ?? "").trim();
     const projectType = String(data.get("projectType") ?? "").trim();
     const message = String(data.get("message") ?? "").trim();
-    const typeLabel = t.types.find((item) => item.value === projectType)?.label ?? projectType;
 
     try {
       const res = await fetch("/api/contact", {
@@ -38,11 +37,7 @@ export function Contact() {
       });
       if (!res.ok) throw new Error("fail");
       const result = (await res.json()) as { ok?: boolean; mailed?: boolean };
-      if (!result.mailed) {
-        const subject = encodeURIComponent(`Portfolio — ${name} (${typeLabel})`);
-        const body = encodeURIComponent(`${name}\n${email}\n${typeLabel}\n\n${message}`);
-        window.location.href = `mailto:${social.emails.join(",")}?subject=${subject}&body=${body}`;
-      }
+      if (!result.mailed) throw new Error("not mailed");
       setStatus("ok");
       form.reset();
     } catch {
