@@ -1,14 +1,26 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import { Star } from "lucide-react";
 import { useLocale } from "@/components/locale-provider";
 import type { Review } from "@/lib/review-types";
+
+function Stars({ value, label }: { value: number; label: string }) {
+  return (
+    <span role="img" aria-label={label} className="flex gap-0.5 text-amber-500">
+      {[1, 2, 3, 4, 5].map((n) => (
+        <Star key={n} aria-hidden className={`size-4 ${n <= value ? "fill-current" : "text-rule"}`} />
+      ))}
+    </span>
+  );
+}
 
 export function ClientReviews() {
   const { t } = useLocale();
   const [reviews, setReviews] = useState<Review[]>([]);
   const [status, setStatus] = useState<"idle" | "ok" | "error">("idle");
   const [pending, setPending] = useState(false);
+  const [rating, setRating] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -40,6 +52,7 @@ export function ClientReviews() {
           name: data.get("name"),
           project: data.get("project"),
           comment: data.get("comment"),
+          rating,
           fax_number: data.get("fax_number"),
         }),
       });
@@ -49,6 +62,7 @@ export function ClientReviews() {
       setReviews((current) => [result.review as Review, ...current.filter((item) => item.id !== result.review?.id)]);
       setStatus("ok");
       form.reset();
+      setRating(0);
     } catch {
       setStatus("error");
     } finally {
@@ -84,6 +98,26 @@ export function ClientReviews() {
               <span className="mb-1.5 block text-sm font-medium text-ink-soft">{t.reviewComment}</span>
               <textarea name="comment" required minLength={8} maxLength={500} rows={3} className="field resize-y" />
             </label>
+            <fieldset>
+              <legend className="mb-1.5 block text-sm font-medium text-ink-soft">{t.reviewRating}</legend>
+              <div className="flex gap-1">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <label key={n} className="cursor-pointer text-amber-500 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2">
+                    <input
+                      type="radio"
+                      name="rating"
+                      value={n}
+                      required
+                      checked={rating === n}
+                      onChange={() => setRating(n)}
+                      className="sr-only"
+                      aria-label={`${n} ${t.reviewStars}`}
+                    />
+                    <Star aria-hidden className={`size-7 transition-colors ${n <= rating ? "fill-current" : "text-rule"}`} />
+                  </label>
+                ))}
+              </div>
+            </fieldset>
             <div>
               <button
                 type="submit"
@@ -109,7 +143,8 @@ export function ClientReviews() {
             <ul className="max-h-[40rem] columns-1 gap-4 overflow-y-auto pr-1 sm:columns-2">
               {reviews.map((review) => (
                 <li key={review.id} className="mb-4 break-inside-avoid rounded-[24px] bg-card p-6">
-                  <blockquote className="text-lg leading-snug text-ink">{review.comment}</blockquote>
+                  {review.rating ? <Stars value={review.rating} label={`${review.rating} ${t.reviewStars}`} /> : null}
+                  <blockquote className="mt-2 text-lg leading-snug text-ink">{review.comment}</blockquote>
                   <p className="mt-4 text-sm font-semibold text-ink">{review.name}</p>
                   <p className="text-sm text-muted">{review.project}</p>
                 </li>

@@ -4,7 +4,7 @@ const WINDOW_MS = 60_000;
 const MAX_HITS = 8;
 const hits = new Map<string, { count: number; ts: number }>();
 const TYPES = new Set(["web", "mobile", "software"]);
-const INBOXES = ["ademyacef@gmail.com", "yacefadem03@gmail.com"] as const;
+const INBOX = "yacefadem03@gmail.com";
 
 function tooMany(ip: string) {
   const now = Date.now();
@@ -39,13 +39,12 @@ async function deliverMail(payload: {
     _replyto: payload.email,
     _subject: `Portfolio — ${payload.name}`,
     _template: "box",
-    _cc: INBOXES[1],
   };
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 9000);
   try {
-    const res = await fetch(`https://formsubmit.co/ajax/${INBOXES[0]}`, {
+    const res = await fetch(`https://formsubmit.co/ajax/${INBOX}`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
