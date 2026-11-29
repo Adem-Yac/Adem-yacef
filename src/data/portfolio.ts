@@ -674,7 +674,6 @@ export const projects: Project[] = [
       "/projects/mecad/g5.png",
       "/projects/mecad/g6.png",
       "/projects/mecad/g7.png",
-      "/projects/mecad/g8.png",
     ],
     galleryLabels: {
       fr: ["Maquette : couverture", "Maquette : Catalogue et catégories", "Maquette : Fiche produit et formats", "Maquette : Panier et checkout", 
@@ -840,7 +839,6 @@ export const projects: Project[] = [
       "/projects/nexteco/g5.png",
       "/projects/nexteco/g6.png",
       "/projects/nexteco/g7.png",
-      "/projects/nexteco/screen-accueil.jpg",
       "/projects/nexteco/screen-dashboard-grh.jpg",
       "/projects/nexteco/screen-pointage.jpg",
       "/projects/nexteco/screen-employe-sombre.jpg",
